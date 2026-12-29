@@ -69,6 +69,13 @@ type ProviderCallback interface {
 	OnPostDelete(ctx context.Context, req *pulumirpc.DeleteRequest) error
 }
 
+// DeleteNotFoundPolicy is an optional interface for a ProviderCallback.
+// It allows a provider to treat an HTTP 404 on delete as success for
+// selected resource types that may already have expired.
+type DeleteNotFoundPolicy interface {
+	AllowNotFoundOnDelete(resourceTypeToken string) bool
+}
+
 type UnimplementedProviderCallback struct{}
 
 func (UnimplementedProviderCallback) OnConfigure(context.Context, *pulumirpc.ConfigureRequest) (*pulumirpc.ConfigureResponse, error) {

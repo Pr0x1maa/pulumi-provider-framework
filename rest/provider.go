@@ -1213,7 +1213,13 @@ func (p *Provider) Delete(ctx context.Context, req *pulumirpc.DeleteRequest) (*p
 
 	defer httpResp.Body.Close()
 
-	if !slices.Contains(validStatusCodesForDelete, httpResp.StatusCode) {
+	deleteSucceeded := slices.Contains(validStatusCodesForDelete, httpResp.StatusCode)
+	if !deleteSucceeded && httpResp.StatusCode == http.StatusNotFound {
+		if policy, ok := p.providerCallback.(callback.DeleteNotFoundPolicy); ok {
+			deleteSucceeded = policy.AllowNotFoundOnDelete(resourceTypeToken)
+		}
+	}
+	if !deleteSucceeded {
 		return nil, errors.Errorf("http request failed: %v. expected one of %v but got %d", err, validStatusCodesForDelete, httpResp.StatusCode)
 	}
 

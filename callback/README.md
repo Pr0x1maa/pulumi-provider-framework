@@ -11,3 +11,10 @@ on the provider.
 `GetAuthorizationHeader`.
 - While not strictly necessary, you might also want to implement
 `OnConfigure`.
+
+## Already absent resources
+
+A provider callback can also implement `DeleteNotFoundPolicy`. Return true
+from `AllowNotFoundOnDelete` for the resource type tokens whose DELETE
+endpoints use HTTP 404 to report that a resource is already absent. An accepted
+404 completes the delete and runs `OnPostDelete`.
